@@ -1,0 +1,23 @@
+#!/usr/bin/env node
+/**
+ * Statusline script for {{FANDOM_NAME}} companion.
+ * Reads companion state from a temp file and renders a 3-line animated display.
+ *
+ * Configure in ~/.claude/settings.json:
+ * {
+ *   "statusLine": {
+ *     "type": "command",
+ *     "command": "node path/to/statusline.mjs"
+ *   }
+ * }
+ */
+
+import { readState, renderStatusLine } from 'claude-companion-core/statusline'
+
+const STATE_FILE = '{{STATE_FILE}}'
+const FALLBACK = '{{FALLBACK_NAME}}'
+const STATE_TTL_MS = 300000 // 5 minutes
+
+const state = readState(STATE_FILE, STATE_TTL_MS)
+const output = renderStatusLine(state, { fallback: FALLBACK })
+process.stdout.write(output + '\n')

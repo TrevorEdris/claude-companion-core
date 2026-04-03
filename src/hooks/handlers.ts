@@ -1,7 +1,10 @@
 import { readEvent, respond } from './event.js'
 import { buildContext } from './context.js'
-import { generateQuip, type QuipConfig } from './quips.js'
+import { generateQuip, classifyContext, type QuipConfig } from './quips.js'
 import { isNewSession, markShown } from './rate-limit.js'
+import { writeState } from '../statusline/state.js'
+import { resolveAnimation } from '../statusline/animation.js'
+import type { AnimationMap, CompanionState } from '../types.js'
 
 export type HookConfig = QuipConfig & {
   companionName: string
@@ -18,6 +21,10 @@ export type HookConfig = QuipConfig & {
     danger: number
     stopIdle: number
   }
+  outputMode?: 'systemMessage' | 'statusline'
+  statuslineStateFile?: string
+  statuslineSprite?: string[]
+  animationMap?: AnimationMap
 }
 
 function chanceGate(probability: number): boolean {
@@ -30,6 +37,23 @@ async function quipAndRespond(
 ): Promise<void> {
   const context = buildContext(event)
   const quip = await generateQuip(config.companionName, config.categories, context, config)
+
+  if (config.outputMode === 'statusline' && config.statuslineStateFile && config.statuslineSprite) {
+    const category = classifyContext(context)
+    const animation = resolveAnimation(category, config.animationMap ?? {}, config.statuslineSprite)
+    const state: CompanionState = {
+      companionName: config.companionName,
+      quip,
+      category,
+      timestamp: Date.now(),
+      shiny: false,
+      rarity: 'common',
+      animation,
+    }
+    writeState(config.statuslineStateFile, state)
+    return respond(null)
+  }
+
   const sprite = config.renderSprite('minimal', event)
   respond(sprite ? `${quip}\n${sprite}` : quip)
 }

@@ -17,6 +17,10 @@
     "./generate": {
       "import": "./dist/generate/convert.js",
       "types": "./dist/generate/convert.d.ts"
+    },
+    "./statusline": {
+      "import": "./dist/statusline/index.js",
+      "types": "./dist/statusline/index.d.ts"
     }
   },
   "files": [

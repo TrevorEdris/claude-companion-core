@@ -7,6 +7,10 @@ export type {
   CompanionRoll,
   QuipPool,
   CompanionConfig,
+  ContextCategory,
+  SpriteAnimation,
+  AnimationMap,
+  CompanionState,
 } from './types.js'
 export { EYES, DEFAULT_RARITY_WEIGHTS } from './types.js'
 
