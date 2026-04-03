@@ -42,6 +42,35 @@ export type CompanionConfig = {
   }
 }
 
+export type ContextCategory =
+  | 'session_start'
+  | 'user_prompt'
+  | 'test_pass'
+  | 'test_fail'
+  | 'commit'
+  | 'push'
+  | 'danger'
+  | 'idle'
+
+export type SpriteAnimation = {
+  frames: string[][]
+  intervalMs: number
+  durationMs: number
+}
+
+export type AnimationMap = Partial<Record<ContextCategory, SpriteAnimation>>
+
+export type CompanionState = {
+  companionName: string
+  quip: string
+  category: string
+  timestamp: number
+  shiny: boolean
+  rarity: string
+  animation: SpriteAnimation
+  idleQuip?: string
+}
+
 export const EYES: Eye[] = ['·', '✦', '×', '◉', '@', '°']
 
 export const DEFAULT_RARITY_WEIGHTS: Record<Rarity, number> = {

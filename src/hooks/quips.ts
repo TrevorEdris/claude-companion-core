@@ -1,19 +1,11 @@
-import type { QuipPool } from '../types.js'
+import type { QuipPool, ContextCategory } from '../types.js'
 
 function pickRandom<T>(arr: T[]): T {
   if (arr.length === 0) throw new Error('Cannot pick from empty array')
   return arr[Math.floor(Math.random() * arr.length)]!
 }
 
-export type ContextCategory =
-  | 'session_start'
-  | 'user_prompt'
-  | 'test_pass'
-  | 'test_fail'
-  | 'commit'
-  | 'push'
-  | 'danger'
-  | 'idle'
+export type { ContextCategory }
 
 export function classifyContext(context: string): ContextCategory {
   if (context.includes('session just started') || context.includes('greeting')) return 'session_start'

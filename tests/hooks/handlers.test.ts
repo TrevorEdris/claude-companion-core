@@ -205,3 +205,71 @@ describe('handleStopIdle', () => {
     expect(spy.mock.calls[0]![0]).toBe('{}')
   })
 })
+
+describe('statusline output mode', () => {
+  let spy: ReturnType<typeof vi.spyOn>
+  let tempDir: string
+  let stateFile: string
+
+  beforeEach(async () => {
+    spy = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const { mkdtempSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const { tmpdir } = await import('node:os')
+    tempDir = mkdtempSync(join(tmpdir(), 'ccc-handler-sl-'))
+    stateFile = join(tempDir, 'state.json')
+  })
+
+  afterAll(async () => {
+    const { rmSync } = await import('node:fs')
+    if (tempDir) rmSync(tempDir, { recursive: true, force: true })
+  })
+
+  const baseSprite = ['⣿⠛⣿', '⣿⣿⣿', '⠛⠀⠛']
+
+  function makeStatuslineConfig(overrides?: Partial<HookConfig>): HookConfig {
+    return makeConfig({
+      outputMode: 'statusline',
+      statuslineStateFile: stateFile,
+      statuslineSprite: baseSprite,
+      ...overrides,
+    })
+  }
+
+  it('outputs {} when in statusline mode', async () => {
+    const config = makeStatuslineConfig()
+    await handleSessionStart(config, makeStdin({ hook_event_name: 'SessionStart' }))
+    expect(spy.mock.calls[0]![0]).toBe('{}')
+  })
+
+  it('writes state file in statusline mode', async () => {
+    const config = makeStatuslineConfig()
+    await handleSessionStart(config, makeStdin({ hook_event_name: 'SessionStart' }))
+    const { readFileSync } = await import('node:fs')
+    const raw = readFileSync(stateFile, 'utf8')
+    const state = JSON.parse(raw)
+    expect(state.companionName).toBe('TestBuddy')
+    expect(state.quip).toBeTruthy()
+    expect(state.animation).toBeDefined()
+    expect(state.animation.frames.length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('writes state with resolved animation for command events', async () => {
+    const config = makeStatuslineConfig()
+    await handleGitCommit(config, makeStdin({
+      tool_input: { command: 'git commit -m "feat: stuff"' },
+    }))
+    const { readFileSync } = await import('node:fs')
+    const raw = readFileSync(stateFile, 'utf8')
+    const state = JSON.parse(raw)
+    expect(state.companionName).toBe('TestBuddy')
+    expect(state.category).toBe('commit')
+  })
+
+  it('preserves systemMessage mode by default', async () => {
+    const config = makeConfig() // no outputMode set
+    await handleSessionStart(config, makeStdin({ hook_event_name: 'SessionStart' }))
+    const output = JSON.parse(spy.mock.calls[0]![0] as string)
+    expect(output.systemMessage).toContain('TestBuddy')
+  })
+})
