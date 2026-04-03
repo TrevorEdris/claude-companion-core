@@ -1,0 +1,61 @@
+{
+  "name": "claude-companion-core",
+  "version": "0.0.0-development",
+  "description": "Common engine for building Claude Code fandom companion plugins",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./hooks": {
+      "import": "./dist/hooks/index.js",
+      "types": "./dist/hooks/index.d.ts"
+    },
+    "./generate": {
+      "import": "./dist/generate/convert.js",
+      "types": "./dist/generate/convert.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "templates"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "companion",
+    "plugin",
+    "ascii-art",
+    "braille",
+    "sprites"
+  ],
+  "author": "TrevorEdris",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TrevorEdris/claude-companion-core.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@semantic-release/commit-analyzer": "^13.0.1",
+    "@semantic-release/github": "^11.0.6",
+    "@semantic-release/npm": "^12.0.2",
+    "@semantic-release/release-notes-generator": "^14.1.0",
+    "@types/node": "^25.5.2",
+    "semantic-release": "^24.2.9",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}
